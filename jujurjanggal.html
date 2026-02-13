@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>jujur janggal</title>
+  <style>
+    :root {
+      --bg1: #ffffff;
+      --bg2: #fff6fb;
+      --card: rgba(255,255,255,.82);
+      --text: #1b1b1f;
+      --muted: #5d5d6a;
+      --accent: #ff7ab6;
+      --accent2: #ffd0e6;
+      --shadow: 0 18px 60px rgba(15, 15, 25, .12);
+      --radius: 22px;
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      min-height: 100vh;
+      background: 
+        radial-gradient(900px 600px at 20% 20%, rgba(255,122,182,.20), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(255,208,230,.35), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+    
+    .wrap { width: min(920px, 100%); display: grid; gap: 18px; }
+    .card { background: var(--card); border: 1px solid rgba(0,0,0,.06); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; backdrop-filter: blur(10px); }
+    
+    .hero { display: grid; gap: 10px; text-align: center; padding: 28px 22px; }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); letter-spacing: .2px; }
+    .sub { margin: 0; color: var(--muted); font-size: clamp(14px, 2.2vw, 16px); line-height: 1.5; }
+    
+    .pill { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 999px; background: rgba(255,122,182,.08); border: 1px solid rgba(255,122,182,.18); width: fit-content; margin: 0 auto; color: #7a2d52; font-size: 14px; font-weight: 800; }
+    
+    .grid { display: grid; gap: 18px; grid-template-columns: 1.2fr .8fr; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    
+    .title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .title h2 { margin: 0; font-size: 18px; letter-spacing: .2px; }
+    
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+    button { border: none; cursor: pointer; padding: 12px 14px; border-radius: 14px; font-weight: 800; color: var(--text); background: rgba(255,122,182,.08); border: 1px solid rgba(255,122,182,.18); transition: transform .08s ease, background .2s ease, box-shadow .2s ease; }
+    button:hover { transform: translateY(-1px); background: rgba(255,255,255,.12); }
+    button.primary { background: linear-gradient(135deg, rgba(255,122,182,.85), rgba(255,208,230,.95)); border: 1px solid rgba(255,122,182,.20); color: #1b1b1f; box-shadow: 0 12px 28px rgba(255,122,182,.18); }
+    
+    .letter { margin: 0; line-height: 1.7; color: var(--text); font-size: 15.5px; }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; }
+    .divider { height: 1px; background: rgba(0,0,0,.06); margin: 14px 0; }
+    .tag { display: inline-block; font-size: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(255,122,182,.10); border: 1px solid rgba(255,122,182,.18); color: #7a2d52; font-weight: 800; }
+    
+    .openwhen { display: grid; gap: 10px; }
+    details { border-radius: 16px; padding: 12px 14px; background: rgba(255,122,182,.05); border: 1px solid rgba(255,122,182,.14); transition: transform .12s ease; }
+    details:hover { transform: translateY(-1px); }
+    summary { cursor: pointer; font-weight: 900; list-style: none; letter-spacing: .15px; }
+    summary::-webkit-details-marker { display: none; }
+    .small { font-size: 13px; color: var(--muted); line-height: 1.65; margin: 10px 0 0 0; }
+    
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,.92); border: 1px solid rgba(0,0,0,.06); color: var(--text); padding: 10px 14px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .25s ease; font-size: 13px; box-shadow: 0 10px 30px rgba(15, 15, 25, .10); font-weight: 800; }
+    .toast.show { opacity: 1; }
+    
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 15, 25, .35); display: none; align-items: center; justify-content: center; padding: 22px; z-index: 999; }
+    .modal-backdrop.show { display: flex; }
+    
+    .modal { width: min(560px, 100%); background: rgba(255,255,255,.92); border: 1px solid rgba(255,122,182,.18); border-radius: 22px; box-shadow: 0 25px 70px rgba(15, 15, 25, .18); padding: 18px 18px 16px; text-align: center; position: relative; backdrop-filter: blur(10px); overflow: hidden; }
+    .modal::before { content: ''; position: absolute; inset: -40px; background: radial-gradient(280px 220px at 30% 10%, rgba(255,122,182,.20), transparent 60%), radial-gradient(280px 220px at 70% 30%, rgba(255,208,230,.35), transparent 60%); pointer-events: none; }
+    
+    .x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 14px; border: 1px solid rgba(0,0,0,.06); background: rgba(255,122,182,.08); cursor: pointer; font-weight: 1000; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+    
+    .modal h3 { margin: 4px 0 16px; font-size: 18px; letter-spacing: .2px; font-weight: 1000; }
+    .modal p { margin: 0; color: var(--text); font-size: 18px; line-height: 1.5; font-weight: 900; }
+    .modal .mini { margin-top: 12px; color: var(--muted); font-size: 13px; font-weight: 800; }
+    
+    /* Another + Close buttons BERSAMPINGAN di bawah teks */
+    .modal-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    .modal-buttons button { padding: 10px 14px; border-radius: 14px; font-weight: 900; }
+    
+    .quiz { margin-top: 10px; padding: 14px; border-radius: 20px; background: rgba(255,122,182,.06); border: 1px solid rgba(255,122,182,.16); text-align: center; }
+    .quiz .q { font-weight: 1000; letter-spacing: .2px; margin-bottom: 12px; color: #7a2d52; font-size: 18px; }
+    .quiz .yn { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .quiz .no { background: rgba(255,255,255,.7); }
+    .quizNote { margin-top: 10px; font-size: 14px; font-weight: 900; color: #7a2d52; opacity: .85; display: none; }
+    .quizResult { margin-top: 12px; padding: 14px; border-radius: 18px; background: rgba(255,122,182,.10); border: 1px solid rgba(255,122,182,.22); font-weight: 1000; font-size: 18px; line-height: 1.35; display: none; box-shadow: 0 16px 40px rgba(255,122,182,.12); }
+    
+    .shake { animation: shake .22s ease; }
+    @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-3px); } 100% { transform: translateX(0); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card hero">
+      <div class="pill">a small page for ma gorgeous gf</div>
+      <h1>hi, dayne</h1>
+      <p class="sub">i made this instead of flowers<br>happy valentines day</p>
+      <div class="btns">
+        <button class="primary" onclick="reveal()">open the message</button>
+        <button onclick="tiny()">something cute</button>
+        <button onclick="loveQuiz()">tiny question</button>
+        <button onclick="tinyKiss()">tiny kiss</button>
+      </div>
+    </section>
+    
+    <section class="grid">
+      <section class="card">
+        <div class="title">
+          <h2>buat pacarku</h2>
+          <span class="tag">love you</span>
+        </div>
+        <p id="msg" class="letter" style="display: none;">
+          happy valentines day, dayne<br><br>
+          i just want you to know i really love you<br><br>
+          and i'm not tired of you. not even a little<br><br>
+          you're never too much for me<br><br>
+          i'm here, okay?<br>not because i feel like i have to, but because i want to<br><br>
+          i love you, dayne
+        </p>
+        <p id="hint" class="muted">click open the message above first</p>
+        <div class="divider"></div>
+        <p class="muted">p.s no pressure. no rush. just i'm really happy it's you.</p>
+      </section>
+      
+      <section class="card">
+        <div class="title">
+          <h2>open when</h2>
+          <span class="tag mini">safe space</span>
+        </div>
+        <div class="openwhen">
+          <!-- 4 OPEN WHEN LENGKAP -->
+          <details>
+            <summary>open when everything feels too much💕</summary>
+            <p class="small">alo, sayang<br><br>kalau hari ini rasanya berat banget,<br>aku cuma mau kamu inget satu hal<br><br>kamu gak sendirian<br><br>gak harus kuat terus,<br>gak harus selalu bisa semuanya<br><br>boleh capek<br>boleh nangis<br><br>aku di sini ya<br>pelan-pelan aja<br><br>i'm here always</p>
+          </details>
+          
+          <details>
+            <summary>open when your chest feels tight💕</summary>
+            <p class="small">sayangkuuu<br><br>kalau dada kamu mulai sesek,<br>pls stop dulu sebentar<br><br>tarik napas pelan<br>tahan<br>lepas<br><br>gak usah maksa buat langsung normal<br>gapapa kalau kamu lagi kambuh<br><br>kamu bisa cerita pas kamu udah siap<br>repotin aku ya<br><br>aku tetep di sini<br>aku gak kemana-mana</p>
+          </details>
+          
+          <details>
+            <summary>open when you forget how i see you💐</summary>
+            <p class="small">dayne,<br><br>aku suka kamu bukan cuma pas kamu lagi baik-baik aja<br>aku suka kamu semua tentang kamu<br><br>aku suka kamu yang diem<br>aku suka kamu yang yapping<br>aku tetap suka kamu yang lagi kacau<br>aku tetap suka kamu bahkan pas kamu lagi nggak waras<br><br>kamu nggak harus selalu baik baik aja<br><br>aku cuma mau kamu lebih jujur soal diri kamu<br>dan mau aku dalam keadaan apa pun,<br>kamu boleh kok repotin aku<br><br>aku nggak pernah ngerasa capek sama kamu<br>sedikit pun nggak<br><br>aku tetep mau kamu<br>aku tetep di sini</p>
+          </details>
+          
+          <details>
+            <summary>open when you need to feel loved💐</summary>
+            <p class="small">hai, cantikku<br><br>kalau kamu lagi butuh diingetin,<br>aku sayang kamu<br><br>aku sayang kamu bukan cuma pas kamu lagi baik-baik aja<br>aku sayang kamu, selalu<br><br>dan aku nggak capek sama kamu<br>sedikit pun nggak<br><br>aku di sini bukan karena harus<br>tapi karena aku mau<br><br>i love you, dayne<br>always</p>
+          </details>
+        </div>
+        <div class="divider"></div>
+        <p class="muted">if you want, we can make more memories this year. the quiet kind. the safe kind. the us kind.</p>
+      </section>
+    </section>
+    
+    <div id="toast" class="toast">sent a tiny hug</div>
+    
+    <!-- Modal -->
+    <div id="modalBackdrop" class="modal-backdrop" onclick="closeModal(event)">
+      <div class="modal" onclick="event.stopPropagation()">
+        <button class="x" onclick="closeModal(event)">×</button>
+        
+        <h3 id="modalTitle">for you</h3>
+        
+        <div id="quizBox" class="quiz" style="display: none;">
+          <div class="q">do you love me?</div>
+          <div id="quizResult" class="quizResult"></div>
+          <div id="quizNote" class="quizNote">you sure? 😾</div>
+          <div id="quizBtns" class="yn">
+            <button class="primary" id="yesBtn" onclick="yesLove()">YES</button>
+            <button class="no" id="noBtn" onclick="noLove()">NO</button>
+          </div>
+        </div>
+        
+        <p id="modalText">i love you.</p>
+        <div class="mini">you can close this whenever you feel enough.</div>
+        
+        <!-- Another + Close BERSAMPINGAN di sini -->
+        <div class="modal-buttons">
+          <button class="primary" id="anotherBtn" onclick="nextMessage()" style="display: none;">Another</button>
+          <button class="primary" onclick="closeModal(event)">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tinyLines = ["i love you", "take a rest", "don't forget to eat, okay?", "drink water, pretty", "you're safe with me", "i'm proud of you", "i choose you", "i want us", "i'm here. always", "kamu gak sendirian", "aku sayang kamu, selalu", "i'm not going anywhere", "i miss you, like a lot", "if you're tired, come here", "you're my fav person", "sini peluk", "peluk yang lamaa", "i'm still obsessed with you, politely"];
+    
+    const kissLines = ["mwaa", "kiss on your forehead", "one on your cheek.", "come here, i'm stealing a kiss", "i'm kissing you in my mind rn", "tiny kiss for ma pretty girl", "mwaa mwaa mwaa", "stop being cute, it's illegal", "i want to hold your face and kiss you", "one kiss, ok two, ok five,", "ur lips called, they need me", "i'm sending kisses like it's my job"];
+
+    let currentMode = '';
+
+    function pop(text) {
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function openModal(text, title) {
+      document.getElementById('quizBox').style.display = 'none';
+      document.getElementById('modalText').style.display = 'block';
+      
+      currentMode = title === 'for you' ? 'tiny' : title === 'tiny kiss' ? 'kiss' : '';
+      document.getElementById('anotherBtn').style.display = currentMode ? 'inline-flex' : 'none';
+      
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalText').textContent = text;
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+
+    function closeModal(e) {
+      if(e) { e.preventDefault(); e.stopPropagation(); }
+      document.getElementById('modalBackdrop').classList.remove('show');
+    }
+
+    document.addEventListener('keydown', function(e) { if(e.key === 'Escape') closeModal(); });
+
+    function reveal() {
+      document.getElementById('msg').style.display = 'block';
+      document.getElementById('hint').style.display = 'none';
+      pop('opened ❤️');
+    }
+
+    function tiny() { openModal(pick(tinyLines), 'for you'); pop('tiny thing delivered'); }
+    function tinyKiss() { openModal(pick(kissLines), 'tiny kiss'); pop('mwah sent'); }
+
+    function nextMessage() {
+      if(currentMode === 'tiny') { openModal(pick(tinyLines), 'for you'); pop('tiny thing delivered'); }
+      else if(currentMode === 'kiss') { openModal(pick(kissLines), 'tiny kiss'); pop('mwah sent'); }
+    }
+
+    function showQuiz() {
+      document.getElementById('modalText').style.display = 'none';
+      document.getElementById('quizBox').style.display = 'block';
+      document.getElementById('anotherBtn').style.display = 'none';
+      
+      const noBtn = document.getElementById('noBtn');
+      noBtn.textContent = 'NO';
+      noBtn.classList.remove('primary');
+      document.getElementById('quizBtns').style.display = 'flex';
+      document.getElementById('quizNote').style.display = 'none';
+      document.getElementById('quizResult').style.display = 'none';
+    }
+
+    function finishQuiz(message) {
+      document.getElementById('quizBtns').style.display = 'none';
+      document.getElementById('quizNote').style.display = 'none';
+      document.getElementById('quizResult').textContent = message;
+      document.getElementById('quizResult').style.display = 'block';
+    }
+
+    function yesLove() {
+      finishQuiz("i knew it. i love you more");
+      pop('hehe');
+    }
+
+    function noLove() {
+      const noBtn = document.getElementById('noBtn');
+      document.getElementById('quizNote').style.display = 'block';
+      
+      noBtn.classList.remove('shake');
+      void noBtn.offsetWidth;
+      noBtn.classList.add('shake');
+      pop('um? 😾');
+    }
+
+    function loveQuiz() {
+      openModal('', 'tiny question');
+      showQuiz();
+      pop('answer carefully');
+    }
+  </script>
+</body>
+</html>
